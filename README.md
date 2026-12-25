@@ -6,6 +6,27 @@
 
 需要 DSH Desktop / Web 0.3.x（已在 `0.3.0-rc.5` 验证）和本机已安装的 Wallpaper Engine。
 
+### 在 DSH 内直接安装（推荐）
+
+1. 打开 DSH 左侧的「插件」页面，点击右上角「添加插件」（英文界面为 **Plugins → Add plugin**）。
+2. 在主题/包名输入框里粘贴 Git 地址：
+
+   ```text
+   git+ssh://git@github.com/yegh2/dsh-wallpaper-gallery.git
+   ```
+
+   也可以尝试 HTTPS 形式（取决于当前网络能否访问 `github.com`）：
+
+   ```text
+   git+https://github.com/yegh2/dsh-wallpaper-gallery.git
+   ```
+
+3. 点击安装并等待完成，插件会自动启用。打开 **设置 → 壁纸** 选择一张壁纸即可。
+
+DSH 的「添加插件」原生支持 Git 地址，因此不需要先发布到 npm。SSH 地址要求本机已配置 GitHub SSH 密钥；如果网络能正常访问 GitHub，直接使用 HTTPS 地址即可。
+
+### 从本地目录安装
+
 1. 克隆本仓库到本地任意目录：
 
    ```powershell
