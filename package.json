@@ -1,7 +1,6 @@
 {
-  "name": "@local/dsh-wallpaper-gallery",
+  "name": "dsh-wallpaper-gallery",
   "version": "0.1.0",
-  "private": true,
   "description": "Use local Wallpaper Engine wallpapers as the DSH background.",
   "author": "yegh2",
   "license": "MIT",
@@ -13,6 +12,13 @@
   "bugs": {
     "url": "https://github.com/yegh2/dsh-wallpaper-gallery/issues"
   },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "wallpaper-engine",
+    "wallpaper"
+  ],
   "type": "module",
   "exports": {
     ".": "./index.js",
