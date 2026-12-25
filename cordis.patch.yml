@@ -1,0 +1,3 @@
+- insert:
+    - id: local-wallpaper-gallery
+      name: '@local/dsh-wallpaper-gallery'

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Wallpaper gallery",
+    "description": "Play local Wallpaper Engine wallpapers behind DSH. Open Settings → Wallpaper to choose from Steam Workshop, built-in, and custom projects. Videos and images play directly; Web and Scene wallpapers render through the bundled WebWallGL runtime, with Scene scripts disabled. Adjust the overlay opacity and overlay color, blur, or pause playback. A separate switch and slider can also make the composer, settings dialog, panels, and cards transparent. Unsupported projects stay visible as previews. Preferences are stored in DSH's plugin-data folder; no wallpaper files are uploaded."
+  }
+}

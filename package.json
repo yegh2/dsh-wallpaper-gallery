@@ -1,0 +1,50 @@
+{
+  "name": "@local/dsh-wallpaper-gallery",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Use local Wallpaper Engine wallpapers as the DSH background.",
+  "author": "yegh2",
+  "license": "MIT",
+  "homepage": "https://github.com/yegh2/dsh-wallpaper-gallery#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yegh2/dsh-wallpaper-gallery.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yegh2/dsh-wallpaper-gallery/issues"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "wallpapers.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "vendor/*",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.5"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-theme",
+        "@deepseek-ai/dsh-client-ui-settings-general"
+      ]
+    }
+  }
+}
