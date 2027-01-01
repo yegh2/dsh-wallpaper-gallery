@@ -102,7 +102,7 @@ function normalizeStoredPrefs(raw) {
   if (raw.wallpaperId === null || raw.wallpaperId === '') prefs.wallpaperId = null
   else if (typeof raw.wallpaperId === 'string' && raw.wallpaperId.length <= 200) prefs.wallpaperId = raw.wallpaperId
   if (typeof raw.paused === 'boolean') prefs.paused = raw.paused
-  if (typeof raw.dim === 'number' && Number.isFinite(raw.dim)) prefs.dim = Math.round(Math.min(85, Math.max(0, raw.dim)))
+  if (typeof raw.dim === 'number' && Number.isFinite(raw.dim)) prefs.dim = Math.round(Math.min(100, Math.max(0, raw.dim)))
   if (typeof raw.blur === 'number' && Number.isFinite(raw.blur)) prefs.blur = Math.round(Math.min(16, Math.max(0, raw.blur)))
   const color = normalizeColor(raw.dimColor)
   if (color !== undefined) prefs.dimColor = color
@@ -135,8 +135,8 @@ function mergePrefs(current, patch) {
     else throw new BadRequest('wallpaperId must be a string or null')
   }
   if (Object.hasOwn(patch, 'dim')) {
-    if (typeof patch.dim !== 'number' || !Number.isFinite(patch.dim) || patch.dim < 0 || patch.dim > 85) {
-      throw new BadRequest('dim must be a number between 0 and 85')
+    if (typeof patch.dim !== 'number' || !Number.isFinite(patch.dim) || patch.dim < 0 || patch.dim > 100) {
+      throw new BadRequest('dim must be a number between 0 and 100')
     }
     next.dim = Math.round(patch.dim)
   }
