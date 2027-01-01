@@ -39,9 +39,10 @@ window.__ModuleLoader__.load({
         noCurrent: '未选择壁纸',
         missingSelection: '之前选择的壁纸已不可用，请重新选择。',
         choose: '在下方选择一张壁纸即可开始。',
-        dimZeroHint: '强度为 0% 时不会显示遮罩，主界面保持透明，只留下壁纸；面板底色由下方“让其他面板透明”控制。',
+        dimZeroHint: '强度为 0% 时不会显示遮罩，主界面保持透明，只留下壁纸；仍有深色面板时，打开下方“让其他面板透明”。',
+        dimFullHint: '强度接近或达到 100% 时遮罩会完全盖住壁纸；若使用很亮的遮罩，建议切换到浅色主题以保持文字可读。',
         transparentPanels: '让其他面板透明',
-        transparentPanelsHint: '输入框、设置窗口、面板、消息气泡和卡片统一使用遮罩颜色；打开后跟随下方滑块（100% 为全透明，关闭时为不透明遮罩色）。菜单和提示弹层保持可读底色；亮色遮罩建议搭配浅色主题。',
+        transparentPanelsHint: '输入框、设置窗口、面板、消息气泡和卡片保持原来的主题底色；打开后跟随下方滑块调节透明度（100% 为全透明）。菜单和提示弹层保持可读底色。',
         panelTransparency: '面板透明度（越高越透明）',
         saveFailed: '设置没有保存成功：',
         loadErrorPrefix: '无法读取壁纸库：',
@@ -87,9 +88,10 @@ window.__ModuleLoader__.load({
         noCurrent: 'No wallpaper selected',
         missingSelection: 'The selected wallpaper is no longer available. Choose another one.',
         choose: 'Choose a wallpaper below to get started.',
-        dimZeroHint: 'At 0% no overlay is shown and the main interface stays transparent, leaving only the wallpaper; panel fills are controlled by “Make other panels transparent” below.',
+        dimZeroHint: 'At 0% no overlay is shown and the main interface stays transparent, leaving only the wallpaper; if some panels remain dark, turn on “Make other panels transparent” below.',
+        dimFullHint: 'Near or at 100% the overlay fully covers the wallpaper; with a very bright overlay, use the light theme for readable text.',
         transparentPanels: 'Make other panels transparent',
-        transparentPanelsHint: 'The composer, settings dialog, panels, message bubbles, and cards all use the overlay color; turn this on to follow the slider below (100% is fully transparent; off means an opaque overlay-color fill). Menus and tooltips keep their readable fill; pair a bright overlay with the light theme.',
+        transparentPanelsHint: 'The composer, settings dialog, panels, message bubbles, and cards keep their normal theme fills; turn this on to follow the slider below (100% is fully transparent). Menus and tooltips keep their readable fill.',
         panelTransparency: 'Panel transparency (higher = clearer)',
         saveFailed: 'Settings could not be saved: ',
         loadErrorPrefix: 'Could not read the wallpaper library: ',
@@ -259,7 +261,6 @@ html[${ATTR}="on"] #root{position:relative;z-index:1;}
       let layer = null;
       let mediaHost = null;
       let themeDispose = null;
-      let themeDimColor = '';
       let themePanelTransparent = false;
       let themePanelTransparency = -1;
       let enginePromise = null;
@@ -299,52 +300,55 @@ html[${ATTR}="on"] #root{position:relative;z-index:1;}
         return snapshot.prefs === null || snapshot.prefs.paused === true || document.hidden;
       }
 
-      function applyThemeTokens(dimColor, panelTransparent, panelTransparency) {
-        // No theme base fill is used anywhere. The wallpaper and the mask layer
-        // are the main background, and the composer, dialogs, cards, bubbles
-        // and secondary panels all use the same mask color as their fill. The
-        // panel switch decides whether the panel transparency slider applies.
-        // Pop-up menu and tooltip surfaces are left untouched for readability.
-        const [red, green, blue] = hexToRgb(dimColor);
-        const panelOpacity = panelTransparent ? Math.max(0, 1 - panelTransparency / 100) : 1;
-        const fill = alpha => `rgba(${red}, ${green}, ${blue}, ${alpha})`;
-        const both = value => ({ light: value, dark: value });
+      function applyThemeTokens(panelTransparent, panelTransparency) {
+        // The main interface has no theme base fill: the wallpaper and the mask
+        // layer are the background, and the mask-strength slider controls that
+        // layer directly. Panels keep their normal light/dark theme fills and
+        // do not follow the mask strength; the panel switch and slider control
+        // only their transparency. Pop-up menu and tooltip surfaces are left
+        // untouched for readability.
+        const panelOpacity = Math.max(0, 1 - panelTransparency / 100);
         const panelAlpha = panelOpacity.toFixed(2);
         const toolbarAlpha = base => Math.max(0, Math.min(1, base * panelOpacity)).toFixed(2);
         const clear = 'rgba(0, 0, 0, 0)';
         const tokens = {
-          '--dsw-alias-bg-base': both(clear),
-          '--dsw-alias-bg-layer-1': both(clear),
-          '--dsw-specific-sidebar-fill': both(clear),
-          '--dsw-alias-bg-layer-2': both(fill(panelAlpha)),
-          '--dsw-alias-bg-layer-3': both(fill(panelAlpha)),
-          '--dsw-specific-input-major': both(fill(panelAlpha)),
-          '--dsw-alias-card-fill': both(fill(panelAlpha)),
-          '--dsw-alias-card-fill-hover': both(fill(panelAlpha)),
-          '--dsw-alias-bg-overlay': both(fill(panelAlpha)),
-          '--dsw-alias-bg-module-platform': both(fill(panelAlpha)),
-          '--dsw-alias-bg-multi-select': both(fill(panelAlpha)),
-          '--dsw-specific-selector': both(fill(panelAlpha)),
-          '--dsw-specific-bubble': both(fill(panelAlpha)),
-          '--dsw-specific-bubble-highlight': both(fill(panelAlpha)),
-          '--dsw-specific-tip': both(fill(panelAlpha)),
-          '--dsw-alias-button-tool-bar-fill': both(fill(toolbarAlpha(0.5))),
-          '--dsw-alias-button-tool-bar-hover': both(fill(toolbarAlpha(0.6))),
-          '--dsw-alias-button-tool-bar-fill-invisible': both(fill(toolbarAlpha(0.36))),
+          '--dsw-alias-bg-base': { light: clear, dark: clear },
+          '--dsw-alias-bg-layer-1': { light: clear, dark: clear },
+          '--dsw-specific-sidebar-fill': { light: clear, dark: clear },
         };
+        if (panelTransparent) {
+          // Extra surfaces (composer, dialogs, cards, bubbles, toolbars and
+          // secondary panels) keep their light/dark theme fills and follow the
+          // panel transparency slider.
+          Object.assign(tokens, {
+            '--dsw-alias-bg-layer-2': { light: `rgba(255,255,255,${panelAlpha})`, dark: `rgba(44,44,46,${panelAlpha})` },
+            '--dsw-alias-bg-layer-3': { light: `rgba(255,255,255,${panelAlpha})`, dark: `rgba(53,54,56,${panelAlpha})` },
+            '--dsw-specific-input-major': { light: `rgba(255,255,255,${panelAlpha})`, dark: `rgba(44,44,46,${panelAlpha})` },
+            '--dsw-alias-card-fill': { light: `rgba(250,250,250,${panelAlpha})`, dark: `rgba(33,33,35,${panelAlpha})` },
+            '--dsw-alias-card-fill-hover': { light: `rgba(245,245,245,${panelAlpha})`, dark: `rgba(41,41,41,${panelAlpha})` },
+            '--dsw-alias-bg-overlay': { light: `rgba(233,236,242,${panelAlpha})`, dark: `rgba(97,102,107,${panelAlpha})` },
+            '--dsw-alias-bg-module-platform': { light: `rgba(245,246,247,${panelAlpha})`, dark: `rgba(53,54,56,${panelAlpha})` },
+            '--dsw-alias-bg-multi-select': { light: `rgba(249,250,251,${panelAlpha})`, dark: `rgba(33,33,35,${panelAlpha})` },
+            '--dsw-specific-selector': { light: `rgba(245,246,247,${panelAlpha})`, dark: `rgba(53,54,56,${panelAlpha})` },
+            '--dsw-specific-bubble': { light: `rgba(237,243,254,${panelAlpha})`, dark: `rgba(44,44,46,${panelAlpha})` },
+            '--dsw-specific-bubble-highlight': { light: `rgba(211,226,255,${panelAlpha})`, dark: `rgba(67,69,74,${panelAlpha})` },
+            '--dsw-specific-tip': { light: `rgba(249,250,251,${panelAlpha})`, dark: `rgba(53,54,56,${panelAlpha})` },
+            '--dsw-alias-button-tool-bar-fill': { light: `rgba(84,85,87,${toolbarAlpha(0.5)})`, dark: `rgba(84,85,87,${toolbarAlpha(0.5)})` },
+            '--dsw-alias-button-tool-bar-hover': { light: `rgba(84,85,87,${toolbarAlpha(0.6)})`, dark: `rgba(84,85,87,${toolbarAlpha(0.6)})` },
+            '--dsw-alias-button-tool-bar-fill-invisible': { light: `rgba(31,31,31,${toolbarAlpha(0.36)})`, dark: `rgba(31,31,31,${toolbarAlpha(0.36)})` },
+          });
+        }
         themeDispose = ctx.theme.overrideTokens(THEME_SOURCE, tokens);
-        themeDimColor = dimColor;
         themePanelTransparent = panelTransparent;
         themePanelTransparency = panelTransparency;
       }
 
       function ensureThemeTokens() {
-        const dimColor = snapshot.prefs ? snapshot.prefs.dimColor : '#04060a';
         const panelTransparent = snapshot.prefs ? snapshot.prefs.transparentPanels === true : false;
         const panelTransparency = snapshot.prefs ? snapshot.prefs.panelTransparency : 60;
-        if (themeDispose !== null && themeDimColor === dimColor
-          && themePanelTransparent === panelTransparent && themePanelTransparency === panelTransparency) return;
-        applyThemeTokens(dimColor, panelTransparent, panelTransparency);
+        if (themeDispose !== null && themePanelTransparent === panelTransparent
+          && themePanelTransparency === panelTransparency) return;
+        applyThemeTokens(panelTransparent, panelTransparency);
       }
 
       function clearThemeTokens() {
@@ -356,7 +360,6 @@ html[${ATTR}="on"] #root{position:relative;z-index:1;}
           }
         }
         themeDispose = null;
-        themeDimColor = '';
         themePanelTransparent = false;
         themePanelTransparency = -1;
       }
@@ -1067,6 +1070,7 @@ html[${ATTR}="on"] #root{position:relative;z-index:1;}
               onChange: controller.setBlur,
             })),
           prefs && active !== null && prefs.dim === 0 && h('div', { className: 'dshwg-hint' }, t('dimZeroHint')),
+          prefs && active !== null && prefs.dim > 85 && h('div', { className: 'dshwg-hint' }, t('dimFullHint')),
           h('div', { className: 'dshwg-divider', 'aria-hidden': 'true' }),
           h('div', { className: 'dshwg-enable-row' },
             h('div', null,
