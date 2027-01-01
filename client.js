@@ -39,8 +39,8 @@ window.__ModuleLoader__.load({
         noCurrent: '未选择壁纸',
         missingSelection: '之前选择的壁纸已不可用，请重新选择。',
         choose: '在下方选择一张壁纸即可开始。',
-        dimZeroHint: '强度为 0% 时，遮罩和主界面底色完全透明；提高强度后才会显示遮罩颜色。仍有深色面板时，打开下方“让其他面板透明”。',
-        dimFullHint: '强度超过 85% 后，界面底色会逐渐让位给遮罩颜色；100% 时遮罩会完全盖住壁纸。若使用很亮的遮罩，建议切换到浅色主题以保持文字可读。',
+        dimZeroHint: '强度为 0% 时不会显示遮罩，主界面保持透明，只留下壁纸；仍有深色面板时，打开下方“让其他面板透明”。',
+        dimFullHint: '强度超过 85% 后，面板底色会逐渐让位给遮罩颜色；100% 时遮罩完全盖住壁纸。若使用很亮的遮罩，建议切换到浅色主题以保持文字可读。',
         transparentPanels: '让其他面板透明',
         transparentPanelsHint: '让输入框、设置窗口、面板、消息气泡和卡片跟随下方滑块（100% 为全透明）；菜单和提示保持可读底色。',
         panelTransparency: '面板透明度（越高越透明）',
@@ -88,8 +88,8 @@ window.__ModuleLoader__.load({
         noCurrent: 'No wallpaper selected',
         missingSelection: 'The selected wallpaper is no longer available. Choose another one.',
         choose: 'Choose a wallpaper below to get started.',
-        dimZeroHint: 'At 0% the overlay and main surfaces are fully transparent; raise the strength to see the overlay color again. If some panels remain dark, turn on “Make other panels transparent” below.',
-        dimFullHint: 'Above 85% the interface fills gradually give way to the overlay color; at 100% the overlay fully covers the wallpaper. With a very bright overlay, use the light theme for readable text.',
+        dimZeroHint: 'At 0% no overlay is shown and the main interface stays transparent, leaving only the wallpaper; if some panels remain dark, turn on “Make other panels transparent” below.',
+        dimFullHint: 'Above 85% panel fills gradually give way to the overlay color; at 100% the overlay fully covers the wallpaper. With a very bright overlay, use the light theme for readable text.',
         transparentPanels: 'Make other panels transparent',
         transparentPanelsHint: 'Let the composer, settings dialog, panels, message bubbles, and cards follow the slider below (100% is fully transparent); menus and tooltips keep their readable fill.',
         panelTransparency: 'Panel transparency (higher = clearer)',
@@ -303,28 +303,17 @@ html[${ATTR}="on"] #root{position:relative;z-index:1;}
       }
 
       function applyThemeTokens(scheme, dim, panelTransparent, panelTransparency) {
-        // The translucent app surfaces follow the overlay strength. At zero
-        // they disappear completely so only the wallpaper remains behind the
-        // content. Above 85% they fade back out so the overlay color, rather
-        // than the dark surface fill, is what remains at 100%. Extra panel
-        // surfaces use the secondary transparency control and the same fade.
-        const factor = dim / 40;
+        // The main interface carries no theme base fill: the wallpaper and the
+        // mask layer are the only background, and the mask-strength slider
+        // controls that layer's opacity directly. Extra panels keep their own
+        // transparency control, and fade above 85% so a full mask is not
+        // hidden by their fills.
         const fadeHigh = dim <= 85 ? 1 : Math.max(0, (100 - dim) / 15);
-        const alpha = (base, ceiling = 0.98) => (Math.max(0, Math.min(ceiling, base * factor)) * fadeHigh).toFixed(2);
-        const light = {
-          base: `rgba(244,247,251,${alpha(0.58)})`,
-          layer1: `rgba(255,255,255,${alpha(0.81)})`,
-          sidebar: `rgba(247,249,252,${alpha(0.70)})`,
-        };
-        const dark = {
-          base: `rgba(7,9,13,${alpha(0.58)})`,
-          layer1: `rgba(22,25,32,${alpha(0.78)})`,
-          sidebar: `rgba(10,13,19,${alpha(0.64)})`,
-        };
+        const clear = 'rgba(0, 0, 0, 0)';
         const tokens = {
-          '--dsw-alias-bg-base': { light: light.base, dark: dark.base },
-          '--dsw-alias-bg-layer-1': { light: light.layer1, dark: dark.layer1 },
-          '--dsw-specific-sidebar-fill': { light: light.sidebar, dark: dark.sidebar },
+          '--dsw-alias-bg-base': { light: clear, dark: clear },
+          '--dsw-alias-bg-layer-1': { light: clear, dark: clear },
+          '--dsw-specific-sidebar-fill': { light: clear, dark: clear },
         };
         if (panelTransparent || fadeHigh < 1) {
           // Extra surfaces (composer, dialogs, cards, bubbles, toolbars and
