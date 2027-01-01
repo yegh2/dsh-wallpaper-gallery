@@ -4,7 +4,7 @@
 
 ## 安装
 
-需要 DSH Desktop / Web 0.3.x（已在 `0.3.0-rc.5` 验证）和本机已安装的 Wallpaper Engine。
+需要 DSH Desktop / Web 0.3.x 或 0.4.x（已在 `0.3.0-rc.5` 与 `0.4.0-rc.2` 验证）和本机已安装的 Wallpaper Engine。
 
 ### 在 DSH 内直接安装（推荐）
 

@@ -1,6 +1,6 @@
 {
   "name": "dsh-wallpaper-gallery",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Use local Wallpaper Engine wallpapers as the DSH background.",
   "author": "yegh2",
   "license": "MIT",
@@ -38,7 +38,7 @@
     "LICENSE"
   ],
   "engines": {
-    "dsh": "^0.3.0-rc.5"
+    "dsh": "^0.3.0-rc.5 || ^0.4.0-rc.2"
   },
   "dsh": {
     "bundle": {
